@@ -27,50 +27,50 @@ FEATURES = [
 ]
 
 
+def predict(data):
+    input_data = pd.DataFrame(
+        [[
+            int(data["age"]),
+            data["sex"],
+            int(data["blood_pressure"]),
+            int(data["cholesterol"]),
+            float(data["bmi"]),
+            data["smoker"],
+            data["diabetes"],
+            int(data["physical_activity"]),
+            data["family_history"],
+            int(data["stress_level"])
+        ]],
+        columns=FEATURES
+    )
+
+    prediction = int(model.predict(input_data)[0])
+
+    return {
+        "prediction": "Heart Disease: Yes" if prediction == 1
+                      else "Heart Disease: No",
+        "class": prediction
+    }
+
+
 class handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
-            content_length = int(self.headers.get("Content-Length", 0))
-            body = self.rfile.read(content_length)
-            data = json.loads(body)
+            length = int(self.headers.get("Content-Length", 0))
+            data = json.loads(self.rfile.read(length))
 
-            for feature in FEATURES:
-                if feature not in data:
-                    raise ValueError(f"Missing field: {feature}")
-
-                            input_data = pd.DataFrame(
-                    [[data[feature] for feature in FEATURES]],
-                    columns=FEATURES
-                )
-
-input_data["physical_activity"] = input_data["physical_activity"].astype(int)
-input_data["stress_level"] = input_data["stress_level"].astype(int)
-
-            prediction = int(model.predict(input_data)[0])
-
-            result = (
-                "Heart Disease: Yes"
-                if prediction == 1
-                else "Heart Disease: No"
-            )
-
-            response = json.dumps({
-                "prediction": result,
-                "class": prediction
-            })
+            result = predict(data)
 
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            self.wfile.write(response.encode())
+            self.wfile.write(json.dumps(result).encode())
 
         except Exception as error:
-            response = json.dumps({
-                "error": str(error)
-            })
-
-            self.send_response(400)
+            self.send_response(500)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
-            self.wfile.write(response.encode())
+            self.wfile.write(json.dumps({
+                "error": str(error)
+            }).encode())
