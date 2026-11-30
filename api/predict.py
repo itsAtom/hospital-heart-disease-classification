@@ -39,10 +39,13 @@ class handler(BaseHTTPRequestHandler):
                 if feature not in data:
                     raise ValueError(f"Missing field: {feature}")
 
-            input_data = pd.DataFrame(
-                [[data[feature] for feature in FEATURES]],
-                columns=FEATURES
-            )
+                            input_data = pd.DataFrame(
+                    [[data[feature] for feature in FEATURES]],
+                    columns=FEATURES
+                )
+
+input_data["physical_activity"] = input_data["physical_activity"].astype(int)
+input_data["stress_level"] = input_data["stress_level"].astype(int)
 
             prediction = int(model.predict(input_data)[0])
 
