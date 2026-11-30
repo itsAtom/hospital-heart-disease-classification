@@ -41,12 +41,17 @@ body {
 
 header {
     width: 100%;
-    padding: 23px 7%;
+    padding: 17px 7%;
     display: flex;
     justify-content: space-between;
     align-items: center;
     border-bottom: 1px solid rgba(113,59,75,0.09);
-    background: rgba(255,253,251,0.72);
+    background: rgba(255,253,251,0.94);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
 }
 
 .brand {
@@ -109,7 +114,7 @@ main {
 
 .intro {
     position: sticky;
-    top: 35px;
+    top: 110px;
     padding-top: 30px;
 }
 
@@ -339,7 +344,7 @@ button:disabled {
 #result {
     display: none;
     margin-top: 25px;
-    padding: 24px;
+    padding: 25px;
     border-radius: 19px;
     background: #f7eeeb;
     border: 1px solid #ead8d4;
@@ -349,13 +354,32 @@ button:disabled {
 #result h3 {
     font-family: 'Playfair Display', serif;
     color: var(--burgundy-dark);
-    font-size: 21px;
-    margin-bottom: 9px;
+    font-size: 23px;
+    margin-bottom: 12px;
 }
 
 #result p {
     color: #755e62;
     font-size: 14px;
+    line-height: 1.8;
+}
+
+.result-label {
+    display: inline-block;
+    color: var(--rose);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.result-note {
+    margin-top: 17px;
+    padding-top: 13px;
+    border-top: 1px solid #ead8d4;
+    color: #927d7c;
+    font-size: 11px;
     line-height: 1.7;
 }
 
@@ -415,7 +439,7 @@ footer span {
 
 @media (max-width: 550px) {
     header {
-        padding: 17px 5%;
+        padding: 13px 5%;
     }
 
     .brand h1 {
@@ -605,8 +629,12 @@ footer span {
             </form>
 
             <div id="result">
+                <div class="result-label">MODEL CLASSIFICATION</div>
                 <h3 id="resultTitle">Prediction Result</h3>
                 <p id="resultText"></p>
+                <div class="result-note">
+                    Note: This project uses a synthetic dataset created for machine-learning education and experimentation.
+                </div>
             </div>
 
         </section>
@@ -616,7 +644,7 @@ footer span {
 </main>
 
 <footer>
-    <span>HEARTWISE</span> &nbsp; · &nbsp; Machine Learning Classification Project
+    <span>HEARTWISE</span> &nbsp; · &nbsp; Developed by Atom
 </footer>
 
 <script>
@@ -660,11 +688,15 @@ form.addEventListener("submit", async function(event) {
             throw new Error(prediction.error || "Prediction failed.");
         }
 
+        const hasHeartDisease = prediction.class === 1;
+
         document.getElementById("resultTitle").textContent =
-            "Prediction Result";
+            hasHeartDisease ? "Heart Disease: Yes" : "Heart Disease: No";
 
         document.getElementById("resultText").textContent =
-            prediction.prediction;
+            hasHeartDisease
+            ? "Based on the information provided, the model predicts that the person falls into the heart disease category. This classification is generated from patterns the model identified in the person's age, health measurements and lifestyle information."
+            : "Based on the information provided, the model predicts that the person falls into the no heart disease category. This classification is generated from patterns the model identified in the person's age, health measurements and lifestyle information.";
 
         result.style.display = "block";
 
